@@ -72,7 +72,7 @@ do {                                                                    \
 #define CHECK_LAYOUT(   name, pytype, initialvalue, parsecode, parseprearg, name_pyarrayobj, npy_type, dims_ref) \
     {                                                                   \
         const int dims[] = dims_ref;                                    \
-        int       ndims  = (int)sizeof(dims)/(int)sizeof(dims[0]);      \
+        const int ndims  = (int)sizeof(dims)/(int)sizeof(dims[0]);      \
         if(!_check_layout( #name, (PyArrayObject*)name_pyarrayobj, (int)npy_type, #npy_type, dims, ndims, #dims_ref, true )) \
             goto done;                                               \
     }
