@@ -6,17 +6,6 @@
 //
 //     http://www.apache.org/licenses/LICENSE-2.0
 
-#define NPY_NO_DEPRECATED_API NPY_API_VERSION
-
-#include <stdbool.h>
-#include <Python.h>
-#include <structmember.h>
-#include <numpy/arrayobject.h>
-// Required for numpy 2. They now #include complex.h, so I is #defined to be the
-// complex I, which conflicts with my usage here
-#undef I
-
-#include <signal.h>
 #include <dogleg.h>
 #include <assert.h>
 
@@ -28,7 +17,10 @@
 #include "image.h"
 #include "stereo.h"
 
+
+// Python stuff. And numpy stuff. This includes all those
 #include "python-wrapping-utilities.h"
+
 #include "python-cameramodel-converter.h"
 #include "_attribute.h"
 #include "bitarray.h"
@@ -854,19 +846,6 @@ static PyObject* supported_lensmodels(PyObject* NPY_UNUSED(self),
 
  done:
     return result;
-}
-
-// just like PyArray_Converter(), but leave None as None
-static
-int PyArray_Converter_leaveNone(PyObject* obj, PyObject** address)
-{
-    if(obj == Py_None)
-    {
-        *address = Py_None;
-        Py_INCREF(Py_None);
-        return 1;
-    }
-    return PyArray_Converter(obj,address);
 }
 static
 int PyArray_Converter_checkrenamed_leaveNone(PyObject* obj, PyObject** address)

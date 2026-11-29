@@ -1,5 +1,18 @@
 #pragma once
 
+#define NPY_NO_DEPRECATED_API NPY_API_VERSION
+
+#include <stdbool.h>
+#include <Python.h>
+#include <structmember.h>
+#include <numpy/arrayobject.h>
+// Required for numpy 2. They now #include complex.h, so I is #defined to be the
+// complex I, which conflicts with my usage here
+#undef I
+
+#include <signal.h>
+
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -111,6 +124,19 @@ static bool _check_layout(const char*    name,
         }
     }
     return true;
+}
+
+// just like PyArray_Converter(), but leave None as None
+static
+int PyArray_Converter_leaveNone(PyObject* obj, PyObject** address)
+{
+    if(obj == Py_None)
+    {
+        *address = Py_None;
+        Py_INCREF(Py_None);
+        return 1;
+    }
+    return PyArray_Converter(obj,address);
 }
 
 #ifdef __cplusplus
