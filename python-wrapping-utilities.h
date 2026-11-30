@@ -69,13 +69,18 @@ do {                                                                    \
                                                         (PyCFunction)function_prefix ## name, \
                                                         args,           \
                                                         function_prefix ## name ## _docstring}
-#define CHECK_LAYOUT(   name, pytype, initialvalue, parsecode, parseprearg, name_pyarrayobj, npy_type, dims_ref) \
+
+#define CHECK_LAYOUT_ONE(   name, name_pyarrayobj, npy_type, dims_ref, do_check_for_contiguity)  \
     {                                                                   \
         const int dims[] = dims_ref;                                    \
         const int ndims  = (int)sizeof(dims)/(int)sizeof(dims[0]);      \
-        if(!_check_layout( #name, (PyArrayObject*)name_pyarrayobj, (int)npy_type, #npy_type, dims, ndims, #dims_ref, true )) \
+        if(!_check_layout( #name, (PyArrayObject*)name_pyarrayobj, (int)npy_type, #npy_type, dims, ndims, #dims_ref, do_check_for_contiguity )) \
             goto done;                                               \
     }
+
+#define CHECK_LAYOUT(   name, pytype, initialvalue, parsecode, parseprearg, name_pyarrayobj, npy_type, dims_ref) \
+  CHECK_LAYOUT_ONE(   name, name_pyarrayobj, npy_type, dims_ref, true)
+
 
 static bool _check_layout(const char*    name,
                           PyArrayObject* pyarrayobj,
