@@ -866,18 +866,18 @@ int PyArray_Converter_checkrenamed_leaveNone(PyObject* obj, PyObject** address)
 
 // For various utility functions. Accepts ONE lens model, not N of them like the optimization function
 #define LENSMODEL_ONE_ARGUMENTS(_, suffix)                                     \
-    _(lensmodel  ## suffix,                         char*,          NULL,    "s",  ,                                  NULL,                        -1,         {}          ) \
-    _(intrinsics ## suffix,                         PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, intrinsics ## suffix,        NPY_DOUBLE, {-1       } )
+  _(lensmodel  ## suffix,                         char*,          NULL,    "s",  ,                                  NULL,                        -1,         ({}) ) \
+  _(intrinsics ## suffix,                         PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, intrinsics ## suffix,        NPY_DOUBLE, ({-1}) )
 
 #define ARGDEF_observations_point_triangulated(_)                       \
- _(observations_point_triangulated,    PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_point_triangulated,          NPY_DOUBLE, {-1 COMMA  3       } )
+ _(observations_point_triangulated,    PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_point_triangulated,          NPY_DOUBLE, ({-1, 3}) )
 #define ARGDEF_indices_point_triangulated_camintrinsics_camextrinsics(_) \
- _(indices_point_triangulated_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_point_triangulated_camintrinsics_camextrinsics, NPY_INT32,    {-1 COMMA  3       } )
+ _(indices_point_triangulated_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_point_triangulated_camintrinsics_camextrinsics, NPY_INT32, ({-1, 3}) )
 
 #define OPTIMIZE_ARGUMENTS_REQUIRED(_)                                  \
-    _(intrinsics,                         PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, intrinsics,                  NPY_DOUBLE, {-1 COMMA -1       } ) \
-    _(lensmodel,                          char*,          NULL,    "s",  ,                        NULL,                        -1,         {}                   ) \
-    _(imagersizes,                        PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, imagersizes,                 NPY_INT32,    {-1 COMMA 2        } )
+  _(intrinsics,                         PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, intrinsics,                  NPY_DOUBLE, ({-1, -1 }) ) \
+  _(lensmodel,                          char*,          NULL,    "s",  ,                                  NULL,                        -1,         ({}) ) \
+  _(imagersizes,                        PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, imagersizes,                 NPY_INT32,  ({-1, 2 }) )
 
 // Defaults for do_optimize... MUST match those in ingest_packed_state()
 //
@@ -885,43 +885,43 @@ int PyArray_Converter_checkrenamed_leaveNone(PyObject* obj, PyObject** address)
 // do anything anymore
 #define OPTIMIZE_ARGUMENTS_OPTIONAL(_) \
     /* old flavors (new ones work too) */ \
-    _(extrinsics_rt_fromref,              PyArrayObject*, NULL,    "O&", PyArray_Converter_checkrenamed_leaveNone COMMA, extrinsics_rt_fromref,       NPY_DOUBLE, {-1 COMMA  6       } ) \
-    _(frames_rt_toref,                    PyArrayObject*, NULL,    "O&", PyArray_Converter_checkrenamed_leaveNone COMMA, frames_rt_toref,             NPY_DOUBLE, {-1 COMMA  6       } ) \
+    _(extrinsics_rt_fromref,              PyArrayObject*, NULL,    "O&", PyArray_Converter_checkrenamed_leaveNone COMMA, extrinsics_rt_fromref,       NPY_DOUBLE, ({-1,  6}) ) \
+    _(frames_rt_toref,                    PyArrayObject*, NULL,    "O&", PyArray_Converter_checkrenamed_leaveNone COMMA, frames_rt_toref,             NPY_DOUBLE, ({-1,  6}) ) \
     /* new flavors (old ones work too) */ \
-    _(rt_cam_ref,              PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, rt_cam_ref,       NPY_DOUBLE, {-1 COMMA  6       } ) \
-    _(rt_ref_frame,                    PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, rt_ref_frame,             NPY_DOUBLE, {-1 COMMA  6       } ) \
-    _(points,                             PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, points,                      NPY_DOUBLE, {-1 COMMA  3       } ) \
-    _(observations_board,                 PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_board,          NPY_DOUBLE, {-1 COMMA -1 COMMA -1 COMMA 3 } ) \
-    _(indices_frame_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_frame_camintrinsics_camextrinsics,  NPY_INT32,    {-1 COMMA  3       } ) \
-    _(observations_point,                 PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_point,          NPY_DOUBLE, {-1 COMMA  3       } ) \
-    _(indices_point_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_point_camintrinsics_camextrinsics, NPY_INT32,    {-1 COMMA  3       } ) \
+    _(rt_cam_ref,              PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, rt_cam_ref,       NPY_DOUBLE, ({-1,  6}) ) \
+    _(rt_ref_frame,                    PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, rt_ref_frame,             NPY_DOUBLE, ({-1,  6       }) ) \
+    _(points,                             PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, points,                      NPY_DOUBLE, ({-1,  3       }) ) \
+    _(observations_board,                 PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_board,          NPY_DOUBLE, ({-1, -1, -1, 3 }) ) \
+    _(indices_frame_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_frame_camintrinsics_camextrinsics,  NPY_INT32,    ({-1,  3       }) ) \
+    _(observations_point,                 PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, observations_point,          NPY_DOUBLE, ({-1,  3       }) ) \
+    _(indices_point_camintrinsics_camextrinsics,PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, indices_point_camintrinsics_camextrinsics, NPY_INT32,    ({-1,  3       }) ) \
     ARGDEF_observations_point_triangulated(_)                        \
     ARGDEF_indices_point_triangulated_camintrinsics_camextrinsics(_) \
-    _(observed_pixel_uncertainty,         double,         -1.0,    "d",  ,                                  NULL,           -1,         {})  \
-    _(calobject_warp,                     PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, calobject_warp, NPY_DOUBLE, {2}) \
-    _(Npoints_fixed,                      int,            0,       "i",  ,                                  NULL,           -1,         {})  \
-    _(do_optimize_intrinsics_core,        int,           -1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_optimize_intrinsics_distortions, int,           -1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_optimize_extrinsics,             int,           -1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_optimize_frames,                 int,           -1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_optimize_calobject_warp,         int,           -1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(calibration_object_spacing,         double,         -1.0,    "d",  ,                                  NULL,           -1,         {})  \
-    _(verbose,                            int,            0,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_apply_regularization,            int,            1,       "p",  ,                                  NULL,           -1,         {})  \
+    _(observed_pixel_uncertainty,         double,         -1.0,    "d",  ,                                  NULL,           -1,         ({}))  \
+    _(calobject_warp,                     PyArrayObject*, NULL,    "O&", PyArray_Converter_leaveNone COMMA, calobject_warp, NPY_DOUBLE, ({2})) \
+    _(Npoints_fixed,                      int,            0,       "i",  ,                                  NULL,           -1,         ({}))  \
+    _(do_optimize_intrinsics_core,        int,           -1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_optimize_intrinsics_distortions, int,           -1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_optimize_extrinsics,             int,           -1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_optimize_frames,                 int,           -1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_optimize_calobject_warp,         int,           -1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(calibration_object_spacing,         double,         -1.0,    "d",  ,                                  NULL,           -1,         ({}))  \
+    _(verbose,                            int,            0,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_apply_regularization,            int,            1,       "p",  ,                                  NULL,           -1,         ({}))  \
     /* The default for this MUST be 0. See mrcal.cameramodel._serialize_optimization_inputs()*/ \
-    _(do_apply_regularization_unity_cam01,int,            0,       "p",  ,                                  NULL,           -1,         {})  \
-    _(do_apply_outlier_rejection,         int,            1,       "p",  ,                                  NULL,           -1,         {})  \
-    _(imagepaths,                         PyObject*,      NULL,    "O",  ,                                  NULL,           -1,         {})
+    _(do_apply_regularization_unity_cam01,int,            0,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(do_apply_outlier_rejection,         int,            1,       "p",  ,                                  NULL,           -1,         ({}))  \
+    _(imagepaths,                         PyObject*,      NULL,    "O",  ,                                  NULL,           -1,         ({}))
 /* imagepaths is in the argument list purely to make the
    mrcal-show-residuals-board-observation tool work. The python code doesn't
    actually touch it */
 
 #define OPTIMIZER_CALLBACK_ARGUMENTS_OPTIONAL_EXTRA(_) \
-    _(no_jacobian,                        int,               0,    "p",  ,                                  NULL,           -1,         {}) \
-    _(no_factorization,                   int,               0,    "p",  ,                                  NULL,           -1,         {})
+    _(no_jacobian,                        int,               0,    "p",  ,                                  NULL,           -1,         ({})) \
+    _(no_factorization,                   int,               0,    "p",  ,                                  NULL,           -1,         ({}))
 
 #define CROSS_REPROJECTION_CALLBACK_ARGUMENTS_OPTIONAL_EXTRA(_) \
-    _(icam_intrinsics,                    int,              -1,    "i",  ,                                  NULL,           -1,         {})
+    _(icam_intrinsics,                    int,              -1,    "i",  ,                                  NULL,           -1,         ({}))
 
 
 typedef enum {
@@ -3810,7 +3810,7 @@ PyObject* save_image(PyObject* NPY_UNUSED(self),
 
 // LENSMODEL_ONE_ARGUMENTS followed by these
 #define RECTIFIED_RESOLUTION_ARGUMENTS(_)                               \
-    _(R_cam0_rect0, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, R_cam0_rect0, NPY_DOUBLE, {3 COMMA 3 } )
+    _(R_cam0_rect0, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, R_cam0_rect0, NPY_DOUBLE, ({3, 3 }) )
 static bool
 rectified_resolution_validate_args(RECTIFIED_RESOLUTION_ARGUMENTS(ARG_LIST_DEFINE)
                                    void* dummy MRCAL_ATTRIBUTE((unused)))
@@ -3914,8 +3914,8 @@ PyObject* _rectified_resolution(PyObject* NPY_UNUSED(self),
 
 // LENSMODEL_ONE_ARGUMENTS followed by these
 #define RECTIFIED_SYSTEM_ARGUMENTS(_)                               \
-    _(rt_cam0_ref, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rt_cam0_ref, NPY_DOUBLE, {6 } ) \
-    _(rt_cam1_ref, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rt_cam1_ref, NPY_DOUBLE, {6 } )
+    _(rt_cam0_ref, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rt_cam0_ref, NPY_DOUBLE, ({6 }) ) \
+    _(rt_cam1_ref, PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rt_cam1_ref, NPY_DOUBLE, ({6 }) )
 static bool
 rectified_system_validate_args(RECTIFIED_SYSTEM_ARGUMENTS(ARG_LIST_DEFINE)
                                void* dummy MRCAL_ATTRIBUTE((unused)))
@@ -4077,10 +4077,10 @@ PyObject* _rectified_system(PyObject* NPY_UNUSED(self),
 
 // LENSMODEL_ONE_ARGUMENTS followed by these
 #define RECTIFICATION_MAPS_ARGUMENTS(_)                               \
-    _(r_cam0_ref,           PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_cam0_ref,           NPY_DOUBLE, {3} ) \
-    _(r_cam1_ref,           PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_cam1_ref,           NPY_DOUBLE, {3} ) \
-    _(r_rect0_ref,          PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_rect0_ref,          NPY_DOUBLE, {3} ) \
-    _(rectification_maps,   PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rectification_maps,   NPY_FLOAT,  {2 COMMA -1 COMMA -1 COMMA 2} )
+    _(r_cam0_ref,           PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_cam0_ref,           NPY_DOUBLE, ({3}) ) \
+    _(r_cam1_ref,           PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_cam1_ref,           NPY_DOUBLE, ({3}) ) \
+    _(r_rect0_ref,          PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, r_rect0_ref,          NPY_DOUBLE, ({3}) ) \
+    _(rectification_maps,   PyArrayObject*, NULL, "O&", PyArray_Converter COMMA, rectification_maps,   NPY_FLOAT,  ({2, -1, -1, 2}) )
 
 static bool
 rectification_maps_validate_args(RECTIFICATION_MAPS_ARGUMENTS(ARG_LIST_DEFINE)
