@@ -509,7 +509,9 @@ def _estimate_camera_pose_from_fixed_point_observations(lensmodel,
                                                         intrinsics_data,
                                                         observation_qxqyw,
                                                         points_ref,
-                                                        what):
+                                                        what,
+                                                        *,
+                                                        Npoints_min = 6):
     r'''Wrapper around solvePnP that tries out different focal lengths
 
 This is an ugly hack. The opencv solvePnP() function I'm using here assumes a
@@ -563,8 +565,8 @@ pinhole pixel observations. Like opengv
             (np.isfinite(observation_qxqy_pinhole[..., 0])) * \
             (np.isfinite(observation_qxqy_pinhole[..., 1]))
 
-        if np.count_nonzero(i) < 6:
-            raise SolvePnPerror_toofew(f"Insufficient observations; need at least 6; got {np.count_nonzero(i)} instead. Cannot estimate initial extrinsics for {what}")
+        if np.count_nonzero(i) < Npoints_min:
+            raise SolvePnPerror_toofew(f"Insufficient observations; need at least {Npoints_min=}; got {np.count_nonzero(i)} instead. Cannot estimate initial extrinsics for {what}")
 
         observations_local = observation_qxqy_pinhole[i]
         ref_object         = points_ref[i]
@@ -773,7 +775,10 @@ camera coordinate system FROM the calibration object coordinate system.
                        points_ref        = points_ref,
                        what              = f"observation {i_observation} (camera {icam_intrinsics}{path_annotation})" )
 
-        Rt_cam_points = _estimate_camera_pose_from_fixed_point_observations(**kwargs)
+        # There's no calobject_warp, so these are planar and Npoints_min=4
+        # should work
+        Rt_cam_points = _estimate_camera_pose_from_fixed_point_observations(**kwargs,
+                                                                            Npoints_min = 4)
         Rt_cam_points_all[i_observation, :, :] = Rt_cam_points
 
 
