@@ -49,10 +49,6 @@
 
 #include "python-wrapping-utilities.h"
 
-#define CHECK_LAYOUT3(name, npy_type, dims_ref) \
-    CHECK_LAYOUT(name,xxx,xxx,xxx,xxx,name,npy_type,dims_ref)
-
-
 
 #define BARF_AND_GOTO_DONE(fmt, ...) do { BARF(fmt, ##__VA_ARGS__); goto done; } while(0)
 
@@ -100,7 +96,7 @@ int mrcal_cameramodel_converter(PyObject*             py_model,
         const char* lensmodel = PyUnicode_AsUTF8AndSize(py_lensmodel, NULL);
         if(lensmodel == NULL)
             BARF_AND_GOTO_DONE("The lensmodel claims to be a string, but I could not get this string out of it");
-        CHECK_LAYOUT3(intrinsics, NPY_DOUBLE, ({-1}));
+        CHECK_LAYOUT_ONE(intrinsics, intrinsics, NPY_DOUBLE, ({-1}), true);
         int Nparams = PyArray_SIZE((PyArrayObject*)intrinsics);
         *model = malloc(sizeof(mrcal_cameramodel_VOID_t) +
                         Nparams*sizeof(double));
@@ -120,7 +116,7 @@ int mrcal_cameramodel_converter(PyObject*             py_model,
             BARF_AND_GOTO_DONE("Couldn't call cameramodel.imagersize()");
         if(!PyArray_Check((PyArrayObject*)call_result))
             BARF_AND_GOTO_DONE("cameramodel.imagersize() result must be a numpy array");
-        CHECK_LAYOUT3(call_result, NPY_INT32, ({2}));
+        CHECK_LAYOUT_ONE(call_result, call_result, NPY_INT32, ({2}), true);
         (*model)->imagersize[0] = ((int32_t*)PyArray_DATA((PyArrayObject*)call_result))[0];
         (*model)->imagersize[1] = ((int32_t*)PyArray_DATA((PyArrayObject*)call_result))[1];
         Py_DECREF(call_result);
@@ -131,7 +127,7 @@ int mrcal_cameramodel_converter(PyObject*             py_model,
             BARF_AND_GOTO_DONE("Couldn't call cameramodel.rt_cam_ref()");
         if(!PyArray_Check((PyArrayObject*)call_result))
             BARF_AND_GOTO_DONE("cameramodel.rt_cam_ref() result must be a numpy array");
-        CHECK_LAYOUT3(call_result, NPY_DOUBLE, ({6}));
+        CHECK_LAYOUT_ONE(call_result, call_result, NPY_DOUBLE, ({6}), true);
         memcpy(&(*model)->rt_cam_ref[0],
                PyArray_DATA((PyArrayObject*)call_result),
                6*sizeof(double));
