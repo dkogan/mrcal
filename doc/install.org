@@ -80,8 +80,7 @@ brew trust dkogan/calibration
 brew install mrcal
 #+end_src
 
-Everything should work, and please get in touch if it does not. Many thanks to
-Harry Weppner for making this possible.
+Everything should work, and please get in touch if it does not.
 
 ** Windows
 mrcal builds with clang today. MSVC builds are possible with small patches. If
