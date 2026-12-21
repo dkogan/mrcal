@@ -685,3 +685,113 @@ perfect observations
             q_noise_point_sampled,
             b_sampled_unpacked,
             optimization_inputs_sampled)
+
+
+def _pixel_grid(imagersize):
+    r'''Returns an array of shape (H,W,2) containing the (x,y) pixel coords'''
+    W,H = imagersize
+    return np.ascontiguousarray( \
+        nps.mv( nps.cat( *np.meshgrid(np.arange(W,dtype=float),
+                                      np.arange(H,dtype=float))),
+                0, -1))
+
+
+def synthetic_stereo_scene(range_plane = 5.,
+                           *,
+                           imagersize     = (640,480),
+                           focal          = 400.,
+                           baseline       = 0.5,
+                           seed           = 0):
+    r'''Returns a very simple synthetic stereo scene
+
+SYNOPSIS
+
+    models,images,ranges_truth = \
+        synthetic_stereo_scene(range_plane = 5.)
+
+    models_rectified = mrcal.rectified_system(models, ...)
+    ...
+    # shape (Nel,Naz)
+    r = ranges_truth(models_rectified)
+
+The scene is a textured fronto-parallel PLANE at z=range_plane (in the cam0
+frame; NOT a sphere of radius range_plane), observed by two identical
+LENSMODEL_PINHOLE cameras looking forward (+z). cam0 sits at the origin of the
+reference coordinate system; cam1 is at x=baseline. This is already (nearly) a
+rectified system, but these are general models, so the full rectification
+machinery still gets exercised.
+
+The plane carries a random (blurred noise) texture, which is rendered into both
+cameras by ray-casting each pixel onto the plane.
+
+Returns a tuple
+
+- models: the two mrcal.cameramodel objects
+- images: a list of two (H,W) uint8 images
+- ranges_truth: a function that takes the rectified models, and returns the
+  ground-truth range image, a numpy array of shape (Nel,Naz): at each pixel of
+  the rectified image, the distance from the cam0 origin to the plane. This is
+  what mrcal.stereo_range() and mrcal-stereo report. The range grows towards the
+  edges of the image. This is computed purely geometrically, without any
+  stereo_range() code.
+
+    '''
+    import cv2
+
+    W,H = imagersize
+    intrinsics = ('LENSMODEL_PINHOLE',
+                  np.array((focal,focal,(W-1)/2.,(H-1)/2.)))
+    models = \
+        ( mrcal.cameramodel(intrinsics = intrinsics,
+                            imagersize = imagersize,
+                            rt_cam_ref = np.zeros((6,))),
+          mrcal.cameramodel(intrinsics = intrinsics,
+                            imagersize = imagersize,
+                            rt_cam_ref = np.array((0,0,0, -baseline,0,0))) )
+
+    # The texture: 1cm per texel. Large enough to cover the full field of view
+    # of the cameras at the ranges we'll use
+    texel_size = 0.01
+    rng        = np.random.default_rng(seed)
+    N          = 2048
+    texture    = rng.random((N,N)).astype(np.float32)
+    texture    = cv2.GaussianBlur(texture, (0,0), 1.5)
+    texture    = (texture - texture.min()) / (texture.max() - texture.min())
+    texture    = (255*texture).astype(np.float32)
+
+    Rt_cam0_ref = models[0].Rt_cam_ref()
+
+    images = []
+    for model in models:
+        q    = _pixel_grid(model.imagersize())
+        vcam = mrcal.unproject(q, *model.intrinsics())
+
+        # Ray in the cam0 frame: p = c + s*v
+        Rt_cam0_cam = mrcal.compose_Rt(Rt_cam0_ref, model.Rt_ref_cam())
+        vcam0  = mrcal.rotate_point_R(Rt_cam0_cam[:3,:], vcam)
+        c_cam0 = Rt_cam0_cam[3,:]
+        s      = (range_plane - c_cam0[2]) / vcam0[...,2]
+        p      = c_cam0 + nps.dummy(s,-1)*vcam0
+
+        map_x = (p[...,0]/texel_size + N/2).astype(np.float32)
+        map_y = (p[...,1]/texel_size + N/2).astype(np.float32)
+        images.append( cv2.remap(texture, map_x, map_y,
+                                 interpolation = cv2.INTER_LINEAR).astype(np.uint8) )
+
+    def ranges_truth(models_rectified):
+        q = _pixel_grid(models_rectified[0].imagersize())
+
+        # unit vectors, so range = the scale factor that reaches the plane
+        vrect0 = mrcal.unproject(q, *models_rectified[0].intrinsics(),
+                                 normalize = True)
+
+        Rt_cam0_rect0 = mrcal.compose_Rt(models[0].Rt_cam_ref(),
+                                         models_rectified[0].Rt_ref_cam())
+        vcam0 = mrcal.rotate_point_R(Rt_cam0_rect0[:3,:], vrect0)
+
+        # rect0 and cam0 share an origin, so the ray starts at the cam0 origin.
+        # The surface is a PLANE, not a sphere: the range grows towards the
+        # edges of the image
+        return range_plane / vcam0[...,2]
+
+    return models, images, ranges_truth

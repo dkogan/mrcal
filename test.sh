@@ -43,6 +43,8 @@ TESTS=("test/test-pywrap-functions.py"
        "test/test-graft-models.py"
        "test/test-convert-lensmodel.py"
        "test/test-stereo.py"
+       "test/test-stereo-range-implementations.py"
+       "test/test-mrcal-stereo.py"
        "test/test-solvepnp.py"
        "test/test-match-feature.py"
        "test/test-triangulation.py"
@@ -72,17 +74,11 @@ BASE="test/test-triangulation-uncertainty.py --do-sample --model opencv4 --Ncame
 # Different amounts of correlation and near/far
 TESTS_TRIANGULATION_UNCERTAINTY+=("$BASE "{--stabilize-coords,}" --fixed "{cam0,frames}" --q-observation-stdev-correlation "{0.1,0.9}" --observed-point "{"-2 0 10","-40 0 200"})
 
-TESTS_external_data=("test/test-stereo-range.py")
-
-
 # TESTS_TRIANGULATION_UNCERTAINTY not included in TESTS yet, so TESTS_NOSAMPLING
 # includes none of those
 TESTS_NOSAMPLING=(${TESTS:#*--do-sample*})
 TESTS+=($TESTS_TRIANGULATION_UNCERTAINTY)
 
-
-# TESTS_external_data is not included in any other set, and must be requested
-# explicitly
 
 # Define the set for each "make test-xxx" command
 TESTS_all=($TESTS)
@@ -93,7 +89,6 @@ TESTS_triangulation_uncertainty=($TESTS_TRIANGULATION_UNCERTAINTY)
 ####### Everything defined. Parse the commandline and do the thing
 # "test-all" is the full set of tests
 # "test-nosampling" excludes the very time-consuming tests
-# "test-external-data" is everything that needs data other than what's in the repo
 if ((1 != $#)) {
   echo "Usage: $0 TEST-TYPE\n  Need exactly one argument" > /dev/stderr
   exit 1

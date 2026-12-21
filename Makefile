@@ -217,7 +217,7 @@ all: mrcal/_mrcal$(PY_EXT_SUFFIX) $(ALL_NPSP_SO)
 EXTRA_CLEAN += mrcal/*$(PY_EXT_SUFFIX)
 
 
-TESTS_ALL_TARGETS := test-all test-nosampling test-triangulation-uncertainty test-external-data
+TESTS_ALL_TARGETS := test-all test-nosampling test-triangulation-uncertainty
 $(TESTS_ALL_TARGETS): all
 	./test.sh $@
 .PHONY: $(TESTS_ALL_TARGETS)

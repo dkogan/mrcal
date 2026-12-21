@@ -1325,7 +1325,7 @@ The main implementation is written in C in stereo.c:
   mrcal_stereo_range_sparse() and mrcal_stereo_range_dense()
 
 This should be identical to the stereo_range() function above. This is
-checked by the test-stereo-range.py test.
+checked by the test-stereo-range-implementations.py test.
 
     '''
 
