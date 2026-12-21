@@ -53,7 +53,7 @@ strictly required, is needed if you're doing chessboard-based calibrations. =apt
 install mrgingham=
 
 * Non-Debian releases
-** Homebrew (MacOS and others)
+** [[https://brew.sh/][Homebrew]] (MacOS and others)
 mrcal and everything it depends on are available as homebrew packages:
 
 #+begin_src sh
