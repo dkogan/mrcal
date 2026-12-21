@@ -64,7 +64,7 @@ images, compute disparities and convert them to ranges:
 
 #+begin_src sh
 mrcal-stereo                     \
-  --az-fov-deg 170               \
+  --az-fov-deg 140               \
   --az0-deg    10                \
   --el-fov-deg 95                \
   --el0-deg    -15               \
@@ -87,7 +87,7 @@ Dout=~/projects/mrcal-doc-external/figures/stereo
 PYTHONPATH=~/projects/mrcal;
 export PYTHONPATH;
 $PYTHONPATH/mrcal-stereo         \
-  --az-fov-deg 170               \
+  --az-fov-deg 140               \
   --az0-deg    10                \
   --el-fov-deg 95                \
   --el0-deg    -15               \
@@ -152,7 +152,7 @@ view, for verification. [[file:mrcal-stereo.html][=mrcal-stereo=]] can do that:
 
 #+begin_src sh
 mrcal-stereo        \
-  --az-fov-deg 170  \
+  --az-fov-deg 140  \
   --az0-deg    10   \
   --el-fov-deg 95   \
   --el0-deg    -15  \
@@ -164,7 +164,7 @@ mrcal-stereo        \
 PYTHONPATH=~/projects/mrcal;
 export PYTHONPATH;
 $PYTHONPATH/mrcal-stereo                                            \
-  --az-fov-deg 170                                                  \
+  --az-fov-deg 140                                                  \
   --az0-deg    10                                                   \
   --el-fov-deg 95                                                   \
   --el0-deg    -15                                                  \
