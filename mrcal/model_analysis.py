@@ -2264,7 +2264,9 @@ So we look at eigenvectors of JtJ corresponding to smallest eigenvalues
     import gnuplotlib as gp
 
     b,x,J,F = mrcal.optimizer_callback(**optimization_inputs)
-
+    if F is None:
+        print("Could not factorize JtJ. The problem is probably ill-conditioned")
+        return
 
     JtJ = J.T @ J
     l_largest,v_largest = scipy.sparse.linalg.eigsh(JtJ, k=10, which='LM')
